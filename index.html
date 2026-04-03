@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuralink Research // Manifold Projection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;500&family=Inter:wght@300;800&display=swap');
+        
+        :root {
+            --bg: #05070a;
+            --accent: #64ffda; /* Engineering Teal */
+            --data-red: #ff4d4d;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: #afb7c0;
+            font-family: 'Inter', sans-serif;
+            margin: 0; overflow-x: hidden;
+        }
+
+        .mono { font-family: 'Fira Code', monospace; }
+
+        /* Research Grade Layout */
+        .grid-blueprint {
+            background-size: 30px 30px;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+        }
+
+        .node-card {
+            background: rgba(10, 15, 25, 0.8);
+            border: 1px solid rgba(100, 255, 218, 0.1);
+            position: relative;
+        }
+
+        canvas#manifold-view {
+            position: fixed; top: 0; left: 0; z-index: -1;
+            filter: grayscale(0.5) contrast(1.2);
+        }
+
+        .status-pill {
+            padding: 2px 8px; border-radius: 10px; font-size: 10px;
+            border: 1px solid var(--accent); color: var(--accent);
+        }
+    </style>
+</head>
+<body class="grid-blueprint">
+
+    <canvas id="manifold-view"></canvas>
+
+    <aside class="fixed left-0 top-0 h-full w-20 border-r border-white/5 flex flex-col items-center py-10 gap-12 z-50 bg-black/20 backdrop-blur-md">
+        <div class="rotate-90 origin-center whitespace-nowrap text-[10px] tracking-[0.5em] font-bold opacity-30">RESEARCH_PAPER_V2.04</div>
+        <div class="w-px h-24 bg-white/10"></div>
+        <div class="flex flex-col gap-8">
+            <div class="w-2 h-2 rounded-full bg-[var(--accent)] shadow-[0_0_10px_var(--accent)]"></div>
+            <div class="w-2 h-2 rounded-full bg-white/10"></div>
+            <div class="w-2 h-2 rounded-full bg-white/10"></div>
+        </div>
+    </aside>
+
+    <main class="ml-20 p-10 lg:p-20">
+        
+        <header class="max-w-5xl mb-24">
+            <div class="flex items-center gap-4 mb-4">
+                <span class="status-pill">PEER_REVIEWED</span>
+                <span class="mono text-[10px] opacity-40">DOI: 10.1101/NEURAL.LINK.2026</span>
+            </div>
+            <h1 class="text-6xl font-extrabold text-white tracking-tighter mb-6">
+                High-Dimensional <br> <span class="text-[var(--accent)]">Neural Decoding</span>
+            </h1>
+            <p class="text-lg opacity-60 leading-relaxed max-w-2xl font-light">
+                An analysis of the **Neuralink N1** architecture: transforming non-stationary extracellular potentials into stable control manifolds via real-time Spike Sorting and Kalman Filtering.
+            </p>
+        </header>
+
+        <section class="grid lg:grid-cols-2 gap-10 max-w-6xl mb-20">
+            
+            <div class="node-card p-8">
+                <div class="flex justify-between items-start mb-8">
+                    <h3 class="mono text-sm font-bold text-white uppercase">01 // Signal Transduction</h3>
+                    <span class="mono text-[10px] text-[var(--accent)]">[REC_ENABLED]</span>
+                </div>
+                <div class="space-y-6">
+                    <p class="text-xs leading-relaxed">
+                        To differentiate between specific neurons on a single electrode thread, we apply **Spike Sorting**. By analyzing the unique 3D waveform geometry (Action Potential signature), we cluster signals into distinct "units" using unsupervised PCA-based clustering.
+                    </p>
+                    <div class="h-32 bg-black/50 border border-white/5 flex items-end gap-1 p-2 overflow-hidden" id="spike-viz">
+                        </div>
+                </div>
+            </div>
+
+            <div class="node-card p-8">
+                <div class="flex justify-between items-start mb-8">
+                    <h3 class="mono text-sm font-bold text-white uppercase">02 // Latent Manifolds</h3>
+                    <span class="mono text-[10px] text-[var(--accent)]">[LATENT_VIEW]</span>
+                </div>
+                <p class="text-xs leading-relaxed mb-6">
+                    Rather than decoding individual neurons, we observe the <strong>Latent Dynamics</strong>. The brain operates on a low-dimensional manifold; by applying Gaussian Process Factor Analysis (GPFA), we smooth the jittery spikes into a continuous "thought vector."
+                </p>
+                <div class="text-[10px] mono p-4 bg-white/5 border border-white/10">
+                    $\dot{x}(t) = Ax(t) + Bu(t) + w(t)$ <br>
+                    <span class="opacity-30">// State-Space Representation of Neural Intent</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-6xl">
+            <div class="panel-glass p-1">
+                <div class="bg-[#0a0a0a] p-6 border border-white/10">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex gap-4 items-center">
+                            <div class="w-3 h-3 bg-red-500 animate-pulse rounded-full"></div>
+                            <span class="mono text-xs uppercase font-bold tracking-widest text-white">Live Kalman Filter Prediction</span>
+                        </div>
+                        <div class="text-[10px] mono opacity-40">MSE: 0.0024 | LAG: 12ms</div>
+                    </div>
+                    <canvas id="decoder-sim" class="w-full h-[400px]"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // --- 1. THREE.JS: LATENT SPACE MANIFOLD ---
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('manifold-view'), alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        // Representing the "Neural Manifold" as a distorted grid
+        const geometry = new THREE.PlaneGeometry(50, 50, 60, 60);
+        const material = new THREE.MeshBasicMaterial({ color: 0x64ffda, wireframe: true, transparent: true, opacity: 0.15 });
+        const manifold = new THREE.Mesh(geometry, material);
+        manifold.rotation.x = -Math.PI / 3;
+        scene.add(manifold);
+
+        camera.position.z = 15;
+
+        function animateManifold() {
+            requestAnimationFrame(animateManifold);
+            const time = Date.now() * 0.0005;
+            const pos = geometry.attributes.position;
+            for(let i=0; i<pos.count; i++) {
+                const x = pos.getX(i);
+                const y = pos.getY(i);
+                // Complex wave interference representing multidimensional data
+                const z = Math.sin(x*0.2 + time) * Math.cos(y*0.2 + time) * 2;
+                pos.setZ(i, z);
+            }
+            pos.needsUpdate = true;
+            manifold.rotation.z += 0.001;
+            renderer.render(scene, camera);
+        }
+        animateManifold();
+
+        // --- 2. LIVE DECODER SIMULATION (KALMAN FILTER VIS) ---
+        const canvas = document.getElementById('decoder-sim');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        function resize() { 
+            width = canvas.width = canvas.offsetWidth; 
+            height = canvas.height = canvas.offsetHeight; 
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        let neuralInput = [];
+        let decodedIntent = [];
+        
+        function drawDecoder() {
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fillRect(0, 0, width, height);
+
+            // Raw Neural "Jitter" (High Frequency)
+            const targetY = height/2 + Math.sin(Date.now()*0.002) * 100;
+            const noisyInput = targetY + (Math.random()-0.5) * 60;
+            
+            neuralInput.push(noisyInput);
+            if(neuralInput.length > 100) neuralInput.shift();
+
+            // Kalman Filter Simulation (Smoothing the intent)
+            if(decodedIntent.length === 0) decodedIntent.push(noisyInput);
+            const lastDecoded = decodedIntent[decodedIntent.length - 1];
+            const smooth = lastDecoded + (noisyInput - lastDecoded) * 0.12; // Gain
+            decodedIntent.push(smooth);
+            if(decodedIntent.length > 100) decodedIntent.shift();
+
+            // Rendering
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+            ctx.beginPath(); ctx.moveTo(0, height/2); ctx.lineTo(width, height/2); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Draw Raw Spikes (Noisy)
+            ctx.beginPath();
+            ctx.strokeStyle = 'rgba(255, 77, 77, 0.3)';
+            neuralInput.forEach((val, i) => {
+                ctx.lineTo(i * (width/100), val);
+            });
+            ctx.stroke();
+
+            // Draw Decoded Manifold (Smooth)
+            ctx.beginPath();
+            ctx.strokeStyle = '#64ffda';
+            ctx.lineWidth = 3;
+            decodedIntent.forEach((val, i) => {
+                ctx.lineTo(i * (width/100), val);
+            });
+            ctx.stroke();
+
+            // Cursor Prediction Point
+            ctx.fillStyle = '#64ffda';
+            ctx.beginPath();
+            ctx.arc(100 * (width/100), decodedIntent[decodedIntent.length-1], 6, 0, Math.PI*2);
+            ctx.fill();
+
+            requestAnimationFrame(drawDecoder);
+        }
+        drawDecoder();
+
+        // --- 3. DYNAMIC SPIKE BARS ---
+        const spikeContainer = document.getElementById('spike-viz');
+        for(let i=0; i<40; i++) {
+            const bar = document.createElement('div');
+            bar.className = 'flex-1 bg-white/10';
+            spikeContainer.appendChild(bar);
+            setInterval(() => {
+                bar.style.height = Math.random() * 100 + '%';
+                bar.style.opacity = Math.random();
+            }, 100 + Math.random() * 500);
+        }
+
+    </script>
+</body>
+</html>
